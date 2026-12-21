@@ -4,8 +4,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from profile_gen.config import Palette
-from profile_gen.svg import COL, esc
+from profile_gen.config import Config, Palette, Theme
+from profile_gen.github import Streak
+from profile_gen.svg import COL, embed_font, esc, svg_doc, window
 
 PORTRAIT = Path(__file__).resolve().parents[2] / "assets" / "portrait.txt"
 LINE_HEIGHT = 1.15  # in em, as on the website CRT
@@ -40,10 +41,12 @@ def portrait_screen(
         f'<radialGradient id="crt-bg"><stop offset="0" stop-color="{palette.crt_center}"/>'
         f'<stop offset="0.8" stop-color="{palette.crt_edge}"/></radialGradient>'
         '<filter id="crt-glow" x="-5%" y="-5%" width="110%" height="110%">'
-        '<feGaussianBlur stdDeviation="2" result="wide"/>'
-        '<feGaussianBlur in="SourceGraphic" stdDeviation="0.6" result="near"/>'
-        '<feMerge><feMergeNode in="wide"/><feMergeNode in="near"/>'
-        '<feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        # A faint halo under sharp text: a strong blur fills the dark gaps
+        # between the blocks, and then the face is not recognizable.
+        '<feGaussianBlur stdDeviation="2" result="blur"/>'
+        '<feComponentTransfer in="blur" result="halo">'
+        '<feFuncA type="linear" slope="0.35"/></feComponentTransfer>'
+        '<feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
         '<pattern id="crt-scan" width="4" height="3" patternUnits="userSpaceOnUse">'
         '<rect width="4" height="1.5" fill="rgb(0 0 0 / 0.22)"/></pattern>'
         '<linearGradient id="crt-sweep" x1="0" y1="0" x2="0" y2="1">'
@@ -103,3 +106,124 @@ def typing_schedule(
         slots.append(Slot(start, typed, held, end))
         start = end + gap_s
     return slots, start
+
+
+WIDTH = 840
+SCREEN_X, SCREEN_Y = 16, 44
+INFO_X, INFO_Y = 404, 70
+INFO_SIZE, INFO_LINE = 15, 26
+PROMPT_X = 24
+MAX_COLS = 86
+CURSOR_H = 18
+
+
+def _cut(line: str) -> str:
+    return line if len(line) <= MAX_COLS else line[: MAX_COLS - 1] + "…"
+
+
+def _pct(t: float, total: float) -> str:
+    return f"{100 * t / total:.3f}%"
+
+
+def _info(cfg: Config, streak: Streak, palette: Palette) -> tuple[str, str]:
+    """The info column and the plain text it contains (for the font subset)."""
+    host = f"{cfg.login}@github"
+    rows = [
+        (label, value.replace("{streak}", str(streak.current))) for label, value in cfg.card_rows
+    ]
+    pad = max((len(label) for label, _ in rows), default=0) + 2
+    lines = [
+        f'<tspan fill="{palette.accent}">$ </tspan><tspan fill="{palette.fg}">whoami</tspan>',
+        f'<tspan fill="{palette.accent}" font-weight="600">{esc(host)}</tspan>',
+        f'<tspan fill="{palette.line}">{"─" * len(host)}</tspan>',
+    ] + [
+        f'<tspan fill="{palette.accent}">{esc(label.ljust(pad))}</tspan>'
+        f'<tspan fill="{palette.fg}">{esc(value)}</tspan>'
+        for label, value in rows
+    ]
+    svg = "".join(
+        f'<text x="{INFO_X}" y="{INFO_Y + i * INFO_LINE}" font-size="{INFO_SIZE}" '
+        f'xml:space="preserve">{line}</text>'
+        for i, line in enumerate(lines)
+    )
+    plain = "$ whoami" + host + "─" + "".join(label + value for label, value in rows)
+    return svg, plain
+
+
+def _typing(intro: Sequence[str], y: float, palette: Palette) -> tuple[str, str]:
+    """The typing line: one clipped text per one-liner, and one cursor."""
+    cw = COL * INFO_SIZE
+    x0 = PROMPT_X + 2 * cw
+    lines = [_cut(line) for line in intro]
+    slots, total = typing_schedule(lines)
+    defs, texts, css = [], [], []
+    cursor_frames = ["0%{transform:translateX(0)}"]
+    for i, (line, slot) in enumerate(zip(lines, slots, strict=True)):
+        n = max(len(line), 1)
+        p0, p1 = _pct(slot.start, total), _pct(slot.typed, total)
+        p2, p3 = _pct(slot.held, total), _pct(slot.end, total)
+        defs.append(
+            f'<clipPath id="ty{i}"><rect class="ty-clip ty{i}" x="{x0}" y="{y - 17}" '
+            f'width="{n * cw:.2f}" height="24"/></clipPath>'
+        )
+        texts.append(
+            f'<text clip-path="url(#ty{i})" x="{x0}" y="{y}" font-size="{INFO_SIZE}" '
+            f'fill="{palette.fg}" xml:space="preserve">{esc(line)}</text>'
+        )
+        step = f"animation-timing-function:steps({n},end)"
+        css.append(
+            f"@keyframes ty{i}{{0%,{p0}{{transform:scaleX(0);{step}}}"
+            f"{p1}{{transform:scaleX(1)}}{p2}{{transform:scaleX(1);{step}}}"
+            f"{p3},100%{{transform:scaleX(0)}}}}"
+            f".ty{i}{{animation:ty{i} {total:.2f}s infinite}}"
+        )
+        far = f"translateX({n * cw:.2f}px)"
+        cursor_frames += [
+            f"{p0}{{transform:translateX(0);{step}}}",
+            f"{p1}{{transform:{far}}}",
+            f"{p2}{{transform:{far};{step}}}",
+            f"{p3}{{transform:translateX(0)}}",
+        ]
+    first = max(len(lines[0]), 1) if lines else 0
+    css.append(
+        f".ty-clip{{transform:scaleX(0);transform-origin:{x0}px 0}}"
+        f"@keyframes cursor{{{''.join(cursor_frames)}100%{{transform:translateX(0)}}}}"
+        f".cursor{{animation:cursor {total:.2f}s infinite}}"
+        "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
+        ".blink{animation:blink 1.2s infinite}"
+        "@media (prefers-reduced-motion: reduce){"
+        ".ty-clip,.cursor,.blink{animation:none}"
+        ".ty0{transform:scaleX(1)}"
+        f".cursor{{transform:translateX({first * cw:.2f}px)}}}}"
+    )
+    svg = (
+        f"<defs>{''.join(defs)}</defs>"
+        f'<text x="{PROMPT_X}" y="{y}" font-size="{INFO_SIZE}" fill="{palette.accent}">$</text>'
+        f"{''.join(texts)}"
+        f'<g class="cursor"><rect class="blink" x="{x0 + 1}" y="{y - 14}" '
+        f'width="{cw - 2:.2f}" height="{CURSOR_H}" fill="{palette.accent}"/></g>'
+    )
+    return svg, "".join(css)
+
+
+def render_card(
+    cfg: Config,
+    art: Sequence[str],
+    intro: Sequence[str],
+    streak: Streak,
+    palette: Palette,
+    theme: Theme,
+) -> str:
+    _, sh = screen_size(art)
+    prompt_y = SCREEN_Y + sh + 34
+    height = round(prompt_y + 22)
+    title = f"{cfg.handle}@github: ~"
+    screen, screen_css = portrait_screen(art, palette, SCREEN_X, SCREEN_Y)
+    info, info_text = _info(cfg, streak, palette)
+    typing, typing_css = _typing(intro, prompt_y, palette)
+    values = dict(cfg.card_rows)
+    label = f"{values.get('Name', cfg.handle)}, {values.get('Role', '').lower()} at {values.get('Work', '')}"
+    used = "".join(art) + info_text + "".join(_cut(line) for line in intro) + title + "$"
+    style = embed_font(used) + screen_css + typing_css
+    body = window(WIDTH, height, title, palette) + screen + info + typing
+    return svg_doc(WIDTH, height, style, body, label)
