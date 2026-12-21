@@ -1,0 +1,8 @@
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+repos:
+  - repo: https://github.com/h1994st/dotptr
+    rev: c2555645debda74896445e2d5dea3389963159e1
+    hooks:
+      - id: conventional-commit-msg
+      - id: conventional-branch
+      - id: just-lint

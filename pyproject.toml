@@ -1,0 +1,23 @@
+[project]
+name = "profile-gen"
+version = "0.1.0"
+description = "Generate the SVG images of the h1994st GitHub profile"
+requires-python = ">=3.12"
+dependencies = [
+    "brotli>=1.2.1",
+    "fonttools>=4.69.1",
+]
+
+[project.scripts]
+profile-gen = "profile_gen.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]

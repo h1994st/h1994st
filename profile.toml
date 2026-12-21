@@ -1,0 +1,48 @@
+login = "h1994st"
+handle = "nu1lptr"
+site_front_matter = "https://raw.githubusercontent.com/h1994st/h1994st.github.io/master/content/_index.md"
+
+[card]
+rows = [
+  ["Name", "Shengtuo Hu (nu1lptr)"],
+  ["Role", "Security researcher"],
+  ["Work", "Palo Alto Networks"],
+  ["Ph.D.", "University of Michigan"],
+  ["Focus", "LLVM · fuzzing · protocols"],
+  ["Streak", "{streak} days"],
+]
+
+[now]
+rows = 6
+# A name without "/" means "h1994st/<name>". Private repositories never show.
+exclude = ["h1994st", "foo", "homebrew-tap", "h1994st.github.io"]
+
+[stats]
+languages = 5     # the top languages in the bar; the rest is "Other"
+since_year = 2013 # the creation year of the account, the first calendar year
+
+# The facet "malachite" tokens, converted from oklch. The CRT screen keeps the
+# dark phosphor in both themes, as on the website.
+[palette.dark]
+bg = "#1e1915"
+surface = "#28211c"
+fg = "#f0e9db"
+fg2 = "#b9ad9c"
+fg3 = "#a99e8d"
+line = "#3a3029"
+accent = "#9bc0ae"
+crt_center = "#1e2723"
+crt_edge = "#050807"
+phosphor = "#9bc0ae"
+
+[palette.light]
+bg = "#f0e9db"
+surface = "#f8f3ea"
+fg = "#2e2620"
+fg2 = "#5f5247"
+fg3 = "#6d6055"
+line = "#ddd2be"
+accent = "#4a6b5c"
+crt_center = "#233b32"
+crt_edge = "#0c1915"
+phosphor = "#9bc0ae"
