@@ -1,0 +1,66 @@
+name: profile
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - uses: extractions/setup-just@v4
+
+      - name: Lint
+        run: just lint
+      - name: Test
+        run: just test
+
+      # On a pull request, stop here: never publish from a branch.
+      - name: Build the images
+        if: github.event_name != 'pull_request'
+        run: just build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Draw the contribution snake
+        if: github.event_name != 'pull_request'
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: h1994st
+          outputs: |
+            out/snake-dark.svg?color_snake=#c4a269&color_dots=#28211c,#3d5a4d,#5a8270,#7ba392,#9bc0ae&color_dot_border=#1e1915
+            out/snake-light.svg?color_snake=#765343&color_dots=#e6dcc9,#c9dad1,#9dbcad,#6e9584,#4a6b5c&color_dot_border=#f0e9db
+
+      - name: Publish to the output branch
+        if: github.event_name != 'pull_request'
+        uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: output
+          build_dir: out
+          keep_history: false
+          jekyll: false
+          commit_message: "chore: refresh profile images"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GitHub disables a schedule after 60 days without repository activity.
+      # Enabling the workflow again resets that timer without a commit.
+      - name: Keep the schedule active
+        if: github.event_name == 'schedule'
+        run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/profile.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
