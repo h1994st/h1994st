@@ -18,3 +18,13 @@ def test_svg_doc_is_valid_xml():
     root = ET.fromstring(svg_doc(840, 100, "", "<g/>", "t"))
     assert root.get("viewBox") == "0 0 840 100"
     assert root.findtext("{http://www.w3.org/2000/svg}title") == "t"
+
+
+def test_window_is_valid_xml_fragment():
+    from conftest import PAL
+    from profile_gen.svg import window
+
+    frag = window(840, 200, "stats", PAL)
+    root = ET.fromstring(f'<g xmlns="http://www.w3.org/2000/svg">{frag}</g>')
+    assert "stats" in "".join(root.itertext())
+    assert PAL.surface in frag and PAL.line in frag

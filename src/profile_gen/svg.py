@@ -9,8 +9,11 @@ from xml.sax.saxutils import escape
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
+from profile_gen.config import Palette
+
 FONT = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "geist-mono.woff2"
 FAMILY = "GeistMono"
+FONT_STACK = f"{FAMILY}, ui-monospace, SFMono-Regular, Menlo, monospace"
 COL = 0.6  # the advance of each Geist Mono glyph, in em
 
 
@@ -43,9 +46,25 @@ def embed_font(text: str) -> str:
     )
 
 
+def window(width: int, height: int, title: str, palette: Palette) -> str:
+    """A terminal window: the frame, a title bar with three dots, and a title."""
+    dots = "".join(
+        f'<circle cx="{20 + 16 * i}" cy="16" r="5" fill="{palette.fg3}" opacity="0.5"/>'
+        for i in range(3)
+    )
+    return (
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" '
+        f'fill="{palette.surface}" stroke="{palette.line}"/>'
+        f'<line x1="0" y1="32.5" x2="{width}" y2="32.5" stroke="{palette.line}"/>'
+        f"{dots}"
+        f'<text x="{width / 2}" y="20" text-anchor="middle" font-size="12" '
+        f'fill="{palette.fg3}">{esc(title)}</text>'
+    )
+
+
 def svg_doc(width: int, height: int, style: str, body: str, title: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img">'
+        f'viewBox="0 0 {width} {height}" role="img" font-family="{FONT_STACK}">'
         f"<title>{esc(title)}</title><style>{style}</style>{body}</svg>"
     )
