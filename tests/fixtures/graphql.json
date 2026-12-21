@@ -1,0 +1,387 @@
+{
+  "data": {
+    "user": {
+      "repositories": {
+        "nodes": [
+          {
+            "nameWithOwner": "h1994st/homebrew-tap",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-21T01:00:00Z",
+            "stargazerCount": 0,
+            "primaryLanguage": {
+              "name": "Ruby",
+              "color": "#701516"
+            },
+            "languages": {
+              "totalSize": 1000,
+              "edges": [
+                {
+                  "size": 1000,
+                  "node": {
+                    "name": "Ruby",
+                    "color": "#701516"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/h1994st.github.io",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-20T08:00:00Z",
+            "stargazerCount": 0,
+            "primaryLanguage": null,
+            "languages": {
+              "totalSize": 0,
+              "edges": []
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/foo",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-20T07:00:00Z",
+            "stargazerCount": 0,
+            "primaryLanguage": {
+              "name": "Just",
+              "color": "#384d54"
+            },
+            "languages": {
+              "totalSize": 0,
+              "edges": []
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/h1994st",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-20T06:00:00Z",
+            "stargazerCount": 0,
+            "primaryLanguage": null,
+            "languages": {
+              "totalSize": 0,
+              "edges": []
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/old-fork",
+            "isFork": true,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-20T05:00:00Z",
+            "stargazerCount": 5,
+            "primaryLanguage": {
+              "name": "C",
+              "color": "#555555"
+            },
+            "languages": {
+              "totalSize": 1000,
+              "edges": [
+                {
+                  "size": 1000,
+                  "node": {
+                    "name": "C",
+                    "color": "#555555"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/dotptr",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-19T09:00:00Z",
+            "stargazerCount": 0,
+            "primaryLanguage": {
+              "name": "Shell",
+              "color": "#89e051"
+            },
+            "languages": {
+              "totalSize": 100,
+              "edges": [
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Shell",
+                    "color": "#89e051"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/rllvm",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-12-10T00:00:00Z",
+            "stargazerCount": 7,
+            "primaryLanguage": {
+              "name": "Rust",
+              "color": "#dea584"
+            },
+            "languages": {
+              "totalSize": 1000,
+              "edges": [
+                {
+                  "size": 900,
+                  "node": {
+                    "name": "Rust",
+                    "color": "#dea584"
+                  }
+                },
+                {
+                  "size": 100,
+                  "node": {
+                    "name": "Shell",
+                    "color": "#89e051"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/HTB",
+            "isFork": false,
+            "isArchived": false,
+            "isPrivate": false,
+            "pushedAt": "2026-11-08T00:00:00Z",
+            "stargazerCount": 3,
+            "primaryLanguage": {
+              "name": "Jupyter Notebook",
+              "color": "#DA5B0B"
+            },
+            "languages": {
+              "totalSize": 0,
+              "edges": []
+            }
+          },
+          {
+            "nameWithOwner": "h1994st/sec_eth_lwip",
+            "isFork": false,
+            "isArchived": true,
+            "isPrivate": false,
+            "pushedAt": "2022-06-24T00:00:00Z",
+            "stargazerCount": 12,
+            "primaryLanguage": {
+              "name": "C",
+              "color": "#555555"
+            },
+            "languages": {
+              "totalSize": 0,
+              "edges": []
+            }
+          }
+        ]
+      },
+      "contributionsCollection": {
+        "contributionCalendar": {
+          "totalContributions": 1234
+        },
+        "commitContributionsByRepository": [
+          {
+            "repository": {
+              "nameWithOwner": "h1994st/rllvm",
+              "isFork": false,
+              "isArchived": false,
+              "isPrivate": false,
+              "pushedAt": "2026-12-10T00:00:00Z",
+              "stargazerCount": 7,
+              "primaryLanguage": {
+                "name": "Rust",
+                "color": "#dea584"
+              },
+              "languages": {
+                "totalSize": 1000,
+                "edges": [
+                  {
+                    "size": 900,
+                    "node": {
+                      "name": "Rust",
+                      "color": "#dea584"
+                    }
+                  },
+                  {
+                    "size": 100,
+                    "node": {
+                      "name": "Shell",
+                      "color": "#89e051"
+                    }
+                  }
+                ]
+              }
+            },
+            "contributions": {
+              "totalCount": 6,
+              "nodes": [
+                {
+                  "occurredAt": "2026-12-15T08:00:00Z"
+                }
+              ]
+            }
+          },
+          {
+            "repository": {
+              "nameWithOwner": "AFLplusplus/Grammar-Mutator",
+              "isFork": false,
+              "isArchived": false,
+              "isPrivate": false,
+              "pushedAt": "2026-12-17T10:00:00Z",
+              "stargazerCount": 220,
+              "primaryLanguage": {
+                "name": "Python",
+                "color": "#3572A5"
+              },
+              "languages": {
+                "totalSize": 1000,
+                "edges": [
+                  {
+                    "size": 500,
+                    "node": {
+                      "name": "Python",
+                      "color": "#3572A5"
+                    }
+                  },
+                  {
+                    "size": 500,
+                    "node": {
+                      "name": "C",
+                      "color": "#555555"
+                    }
+                  }
+                ]
+              }
+            },
+            "contributions": {
+              "totalCount": 3,
+              "nodes": [
+                {
+                  "occurredAt": "2026-12-17T08:00:00Z"
+                }
+              ]
+            }
+          },
+          {
+            "repository": {
+              "nameWithOwner": "h1994st/homebrew-tap",
+              "isFork": false,
+              "isArchived": false,
+              "isPrivate": false,
+              "pushedAt": "2026-12-21T01:00:00Z",
+              "stargazerCount": 0,
+              "primaryLanguage": {
+                "name": "Ruby",
+                "color": "#701516"
+              },
+              "languages": {
+                "totalSize": 1000,
+                "edges": [
+                  {
+                    "size": 1000,
+                    "node": {
+                      "name": "Ruby",
+                      "color": "#701516"
+                    }
+                  }
+                ]
+              }
+            },
+            "contributions": {
+              "totalCount": 50,
+              "nodes": [
+                {
+                  "occurredAt": "2026-12-20T08:00:00Z"
+                }
+              ]
+            }
+          },
+          {
+            "repository": {
+              "nameWithOwner": "h1994st/old-fork",
+              "isFork": true,
+              "isArchived": false,
+              "isPrivate": false,
+              "pushedAt": "2026-12-20T05:00:00Z",
+              "stargazerCount": 5,
+              "primaryLanguage": {
+                "name": "C",
+                "color": "#555555"
+              },
+              "languages": {
+                "totalSize": 1000,
+                "edges": [
+                  {
+                    "size": 1000,
+                    "node": {
+                      "name": "C",
+                      "color": "#555555"
+                    }
+                  }
+                ]
+              }
+            },
+            "contributions": {
+              "totalCount": 50,
+              "nodes": [
+                {
+                  "occurredAt": "2026-12-20T08:00:00Z"
+                }
+              ]
+            }
+          }
+        ],
+        "pullRequestContributionsByRepository": [
+          {
+            "repository": {
+              "nameWithOwner": "h1994st/rllvm",
+              "isFork": false,
+              "isArchived": false,
+              "isPrivate": false,
+              "pushedAt": "2026-12-10T00:00:00Z",
+              "stargazerCount": 7,
+              "primaryLanguage": {
+                "name": "Rust",
+                "color": "#dea584"
+              },
+              "languages": {
+                "totalSize": 1000,
+                "edges": [
+                  {
+                    "size": 900,
+                    "node": {
+                      "name": "Rust",
+                      "color": "#dea584"
+                    }
+                  },
+                  {
+                    "size": 100,
+                    "node": {
+                      "name": "Shell",
+                      "color": "#89e051"
+                    }
+                  }
+                ]
+              }
+            },
+            "contributions": {
+              "totalCount": 2,
+              "nodes": [
+                {
+                  "occurredAt": "2026-12-18T08:00:00Z"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
