@@ -51,7 +51,7 @@ def test_now_height_follows_row_count():
 
 def test_now_footer_shows_stats_and_date():
     svg = render_now(ROWS, STATS, NOW, PAL, "dark")
-    assert "22 stars" in svg
+    assert "22 stars on my repos" in svg
     assert "refreshed 2026-12-20" in svg
 
 

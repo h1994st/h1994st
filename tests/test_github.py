@@ -199,3 +199,32 @@ def test_fetch_calendar_queries_each_year_and_drops_future_days(monkeypatch):
     days = fetch_calendar("h1994st", "t", 2025, D(12, 20))
     assert [c["variables"]["from"][:4] for c in calls] == ["2025", "2026"]
     assert days == [(date(2025, 12, 31), 4), (D(12, 19), 1), (D(12, 20), 2)]
+
+
+def share_data(sizes):
+    """One eligible repository with 1 commit and these language sizes."""
+    edges = [{"size": size, "node": {"name": name, "color": "#000000"}} for name, size in sizes]
+    repo = {
+        "nameWithOwner": "h1994st/x",
+        "isFork": False,
+        "isArchived": False,
+        "isPrivate": False,
+        "languages": {"totalSize": sum(size for _, size in sizes), "edges": edges},
+    }
+    contribution = {"repository": repo, "contributions": {"totalCount": 1, "nodes": []}}
+    cc = {"commitContributionsByRepository": [contribution]}
+    return {"user": {"contributionsCollection": cc}}
+
+
+def test_language_shares_fold_tiny_languages_into_other():
+    shares = language_shares(share_data([("Rust", 9970), ("Tiny", 30)]), "h1994st", (), 5)
+    # Tiny is 0.3 %: it would show as "0%", so it goes into Other, and Other
+    # is also under 0.5 %, so it does not show
+    assert [s.name for s in shares] == ["Rust"]
+
+
+def test_language_shares_keep_other_when_it_rounds_to_one_percent():
+    sizes = [("Rust", 9000), ("A", 900), ("B", 40), ("C", 40), ("D", 20)]
+    shares = language_shares(share_data(sizes), "h1994st", (), 2)
+    assert [s.name for s in shares] == ["Rust", "A", "Other"]
+    assert shares[-1].share == pytest.approx(0.01)

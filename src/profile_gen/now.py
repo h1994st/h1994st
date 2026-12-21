@@ -63,7 +63,7 @@ def render_now(
 
     parts = [f'<g font-size="{FONT_SIZE}">{"".join(parts)}</g>']
     footer_y = TOP + len(rows) * ROW_H + 26
-    footer = f"{stats.stars} stars · refreshed {now:%Y-%m-%d}"
+    footer = f"{stats.stars} stars on my repos · refreshed {now:%Y-%m-%d}"
     parts.append(star(30, footer_y - 4, 5, palette.fg3))
     parts.append(
         f'<text x="40" y="{footer_y}" font-size="12" fill="{palette.fg3}">{esc(footer)}</text>'

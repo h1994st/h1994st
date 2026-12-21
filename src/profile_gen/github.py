@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 API = "https://api.github.com/graphql"
 EVENTS = "https://api.github.com/users/{login}/events/public?per_page=100&page={page}"
 TIMEOUT_S = 20
+MIN_SHARE = 0.005  # the smallest share that rounds to 1 % in the legend
 
 _REPO_FIELDS = """
   nameWithOwner isFork isArchived isPrivate pushedAt stargazerCount
@@ -251,9 +252,15 @@ def language_shares(data: dict, login: str, exclude: Sequence[str], top: int) ->
     if not grand:
         return []
     ranked = sorted(weight.items(), key=lambda kv: (-kv[1], kv[0]))
-    shares = [LangShare(name, colors[name], w / grand) for name, w in ranked[:top]]
+    # A share under 0.5 % shows as "0%": fold it into Other, and hide Other too
+    # if it is that small.
+    shares = [
+        LangShare(name, colors[name], w / grand)
+        for name, w in ranked[:top]
+        if w / grand >= MIN_SHARE
+    ]
     rest = 1 - sum(s.share for s in shares)
-    if rest > 1e-9:
+    if rest >= MIN_SHARE:
         shares.append(LangShare("Other", None, rest))
     return shares
 

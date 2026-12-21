@@ -28,3 +28,10 @@ def test_window_is_valid_xml_fragment():
     root = ET.fromstring(f'<g xmlns="http://www.w3.org/2000/svg">{frag}</g>')
     assert "stats" in "".join(root.itertext())
     assert PAL.surface in frag and PAL.line in frag
+
+
+def test_missing_glyphs_lists_characters_without_a_glyph():
+    from profile_gen.svg import missing_glyphs
+
+    assert missing_glyphs("I read LLVM IR so you don't have to.") == set()
+    assert missing_glyphs("ship it 🚀 日本") == {"🚀", "日", "本"}

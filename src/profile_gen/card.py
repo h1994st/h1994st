@@ -128,9 +128,8 @@ def _pct(t: float, total: float) -> str:
 def _info(cfg: Config, streak: Streak, palette: Palette) -> tuple[str, str]:
     """The info column and the plain text it contains (for the font subset)."""
     host = f"{cfg.login}@github"
-    rows = [
-        (label, value.replace("{streak}", str(streak.current))) for label, value in cfg.card_rows
-    ]
+    days = f"{streak.current} day" + ("" if streak.current == 1 else "s")
+    rows = [(label, value.replace("{streak}", days)) for label, value in cfg.card_rows]
     pad = max((len(label) for label, _ in rows), default=0) + 2
     lines = [
         f'<tspan fill="{palette.accent}">$ </tspan><tspan fill="{palette.fg}">whoami</tspan>',

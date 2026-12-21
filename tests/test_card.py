@@ -86,3 +86,12 @@ def test_card_honours_reduced_motion():
     svg = render_card(CFG, ART, SITE.intro, STREAK, PAL, "dark")
     reduced = svg.split("prefers-reduced-motion: reduce", 1)[1]
     assert "animation:none" in reduced
+
+
+def test_card_streak_of_one_day_is_singular():
+    svg = render_card(CFG, ART, ["x"], Streak(current=1, longest=5), PAL, "dark")
+    assert ">1 day<" in svg and "1 days" not in svg
+
+
+def test_card_without_one_liners_is_valid():
+    ET.fromstring(render_card(CFG, ART, [], STREAK, PAL, "dark"))

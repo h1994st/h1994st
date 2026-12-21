@@ -12,7 +12,7 @@ rows = [
   ["Work", "Palo Alto Networks"],
   ["Ph.D.", "University of Michigan"],
   ["Focus", "LLVM · fuzzing · protocols"],
-  ["Streak", "{streak} days"],
+  ["Streak", "{streak}"],  # "1 day", "113 days"
 ]
 
 [now]

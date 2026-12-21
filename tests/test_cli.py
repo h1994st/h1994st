@@ -92,3 +92,12 @@ def test_build_ranks_repositories_with_push_events(tmp_path, fetchers):
     # dotptr has no contributions in the fixture, only a push by h1994st
     assert cli.main(["build", "--out", str(tmp_path)]) == 0
     assert "dotptr" in (tmp_path / "now-dark.svg").read_text()
+
+
+def test_build_drops_one_liners_with_missing_glyphs(tmp_path, fetchers, capsys):
+    site = parse_front_matter('+++\n[extra]\nintro = ["plain line", "rocket 🚀"]\n+++\n')
+    fetchers.setattr(cli, "fetch_site", lambda url: site)
+    assert cli.main(["build", "--out", str(tmp_path)]) == 0
+    card = (tmp_path / "card-dark.svg").read_text()
+    assert "plain line" in card and "rocket" not in card
+    assert "rocket" in capsys.readouterr().err

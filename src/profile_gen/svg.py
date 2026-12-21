@@ -36,6 +36,16 @@ def _subset(chars: str) -> bytes:
     return out.getvalue()
 
 
+@cache
+def _cmap() -> frozenset[int]:
+    return frozenset(TTFont(FONT).getBestCmap() or {})
+
+
+def missing_glyphs(text: str) -> set[str]:
+    """The characters of `text` that Geist Mono has no glyph for."""
+    return {char for char in text if ord(char) not in _cmap() and not char.isspace()}
+
+
 def embed_font(text: str) -> str:
     chars = "".join(sorted(set(text) | {" "}))
     data = base64.b64encode(_subset(chars)).decode()

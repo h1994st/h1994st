@@ -23,6 +23,7 @@ from profile_gen.github import (
 from profile_gen.now import render_now
 from profile_gen.site import fetch_site
 from profile_gen.stats import render_stats
+from profile_gen.svg import missing_glyphs
 
 IMAGES = ("card", "now", "stats", "snake")  # README order
 THEMES = (("dark", "#0d1117"), ("light", "#ffffff"))
@@ -49,6 +50,19 @@ def build(out: Path, config: Path) -> int:
         print(f"error: fetch failed: {error}", file=sys.stderr)
         return 1
 
+    # The typing animation steps one 0.6 em column for each character. A
+    # character without a Geist Mono glyph uses a fallback font with another
+    # width, and the clip and the cursor go out of line.
+    intro = []
+    for line in site.intro:
+        if missing := missing_glyphs(line):
+            print(
+                f"warning: one-liner skipped, no glyph for {sorted(missing)}: {line}",
+                file=sys.stderr,
+            )
+        else:
+            intro.append(line)
+
     art = load_portrait()
     streak = streaks(days, today)
     stats = summarize(data)
@@ -57,7 +71,7 @@ def build(out: Path, config: Path) -> int:
     files = {}
     for theme, _ in THEMES:
         palette = cfg.palettes[theme]
-        files[f"card-{theme}.svg"] = render_card(cfg, art, site.intro, streak, palette, theme)
+        files[f"card-{theme}.svg"] = render_card(cfg, art, intro, streak, palette, theme)
         files[f"now-{theme}.svg"] = render_now(rows, stats, now, palette, theme)
         files[f"stats-{theme}.svg"] = render_stats(streak, stats, langs, palette, theme)
 

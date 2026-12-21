@@ -10,35 +10,42 @@ on:
   pull_request:
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: profile-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - uses: extractions/setup-just@v4
-
       - name: Lint
         run: just lint
       - name: Test
         run: just test
 
-      # On a pull request, stop here: never publish from a branch.
+  # Never on a pull request: only main publishes.
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: extractions/setup-just@v4
+
       - name: Build the images
-        if: github.event_name != 'pull_request'
         run: just build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Draw the contribution snake
-        if: github.event_name != 'pull_request'
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: h1994st
@@ -47,7 +54,6 @@ jobs:
             out/snake-light.svg?color_snake=#765343&color_dots=#e6dcc9,#c9dad1,#9dbcad,#6e9584,#4a6b5c&color_dot_border=#f0e9db
 
       - name: Publish to the output branch
-        if: github.event_name != 'pull_request'
         uses: crazy-max/ghaction-github-pages@v5
         with:
           target_branch: output
@@ -58,10 +64,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # GitHub disables a schedule after 60 days without repository activity.
-      # Enabling the workflow again resets that timer without a commit.
+  # GitHub disables a schedule after 60 days without repository activity.
+  # Enabling the workflow again resets that timer without a commit. This job
+  # runs even when the other jobs fail, for example in a long API outage.
+  keepalive:
+    needs: [check, publish]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
       - name: Keep the schedule active
-        if: github.event_name == 'schedule'
         run: gh api --method PUT "repos/${{ github.repository }}/actions/workflows/profile.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
