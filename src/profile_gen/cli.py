@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from profile_gen.card import load_portrait, render_card
 from profile_gen.config import load_config
@@ -13,6 +14,7 @@ from profile_gen.github import (
     GitHubError,
     fetch_calendar,
     fetch_graphql,
+    fetch_pushes,
     language_shares,
     select_repos,
     streaks,
@@ -26,25 +28,31 @@ IMAGES = ("card", "now", "stats", "snake")  # README order
 THEMES = (("dark", "#0d1117"), ("light", "#ffffff"))
 
 
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
 def build(out: Path, config: Path) -> int:
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         print("error: GITHUB_TOKEN is not set", file=sys.stderr)
         return 1
     cfg = load_config(config)
-    now = datetime.now(UTC)
+    now = utc_now()
+    today = now.astimezone(ZoneInfo(cfg.timezone)).date()
     try:
         site = fetch_site(cfg.site_front_matter)
         data = fetch_graphql(cfg.login, token)
-        days = fetch_calendar(cfg.login, token, cfg.since_year, now.date())
+        days = fetch_calendar(cfg.login, token, cfg.since_year, today)
+        pushes = fetch_pushes(cfg.login, token)
     except (GitHubError, OSError, ValueError, KeyError) as error:
         print(f"error: fetch failed: {error}", file=sys.stderr)
         return 1
 
     art = load_portrait()
-    streak = streaks(days, now.date())
+    streak = streaks(days, today)
     stats = summarize(data)
-    rows = select_repos(data, cfg.login, cfg.exclude, cfg.rows)
+    rows = select_repos(data, cfg.login, cfg.exclude, cfg.rows, pushes)
     langs = language_shares(data, cfg.login, cfg.exclude, cfg.languages)
     files = {}
     for theme, _ in THEMES:

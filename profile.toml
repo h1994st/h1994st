@@ -1,5 +1,8 @@
 login = "h1994st"
 handle = "nu1lptr"
+# GitHub groups contributions into days in this time zone. "Today" for the streak
+# uses it too, so an unfinished day does not break the streak.
+timezone = "America/Los_Angeles"
 site_front_matter = "https://raw.githubusercontent.com/h1994st/h1994st.github.io/master/content/_index.md"
 
 [card]

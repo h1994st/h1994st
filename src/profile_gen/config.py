@@ -26,6 +26,7 @@ class Palette:
 class Config:
     login: str
     handle: str
+    timezone: str
     card_rows: tuple[tuple[str, str], ...]
     site_front_matter: str
     rows: int
@@ -40,6 +41,7 @@ def load_config(path: Path) -> Config:
     return Config(
         login=data["login"],
         handle=data["handle"],
+        timezone=data["timezone"],
         card_rows=tuple((label, value) for label, value in data["card"]["rows"]),
         site_front_matter=data["site_front_matter"],
         rows=data["now"]["rows"],

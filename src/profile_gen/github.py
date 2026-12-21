@@ -3,11 +3,12 @@
 import json
 import urllib.request
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 API = "https://api.github.com/graphql"
+EVENTS = "https://api.github.com/users/{login}/events/public?per_page=100&page={page}"
 TIMEOUT_S = 20
 
 _REPO_FIELDS = """
@@ -141,26 +142,38 @@ def eligible(repo: dict, login: str, exclude: Sequence[str]) -> bool:
     return repo["nameWithOwner"] not in excluded
 
 
-def select_repos(data: dict, login: str, exclude: Sequence[str], rows: int) -> list[RepoRow]:
-    repos: dict[str, dict] = {}
+def select_repos(
+    data: dict,
+    login: str,
+    exclude: Sequence[str],
+    rows: int,
+    pushes: Mapping[str, datetime] | None = None,
+) -> list[RepoRow]:
+    """Rank by the last contribution or push of `login`, never by `pushedAt`.
+
+    `pushedAt` changes when any user or bot pushes to any branch. `pushes` comes
+    from `fetch_pushes` and covers work on branches that are not merged yet.
+    """
+    pushes = pushes or {}
+    repos = {r["nameWithOwner"]: r for r in data["user"]["repositories"]["nodes"]}
     active: dict[str, datetime] = {}
 
-    def seen(repo: dict, when: str) -> None:
-        name = repo["nameWithOwner"]
-        repos.setdefault(name, repo)
-        moment = _time(when)
+    def seen(name: str, moment: datetime) -> None:
         if name not in active or moment > active[name]:
             active[name] = moment
 
-    for repo in data["user"]["repositories"]["nodes"]:
-        seen(repo, repo["pushedAt"])
     for entry in _contributions(data):
+        repo = entry["repository"]
+        repos.setdefault(repo["nameWithOwner"], repo)
         for node in entry["contributions"]["nodes"]:
-            seen(entry["repository"], node["occurredAt"])
+            seen(repo["nameWithOwner"], _time(node["occurredAt"]))
+    for name, moment in pushes.items():
+        if name in repos:
+            seen(name, moment)
 
     result = []
     for name, repo in repos.items():
-        if not eligible(repo, login, exclude):
+        if name not in active or not eligible(repo, login, exclude):
             continue
         owner, short = name.split("/", 1)
         language = repo["primaryLanguage"] or {}
@@ -175,6 +188,31 @@ def select_repos(data: dict, login: str, exclude: Sequence[str], rows: int) -> l
         )
     result.sort(key=lambda r: (-r.active.timestamp(), r.name))
     return result[:rows]
+
+
+def fetch_pushes(login: str, token: str, pages: int = 3) -> dict[str, datetime]:
+    """The time of the last push by `login` to each repository, from public events.
+
+    The events API keeps up to 300 events from the last 90 days.
+    """
+    pushes: dict[str, datetime] = {}
+    for page in range(1, pages + 1):
+        request = urllib.request.Request(
+            EVENTS.format(login=login, page=page),
+            headers={"Authorization": f"bearer {token}", "Accept": "application/vnd.github+json"},
+        )
+        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+            events = json.load(response)
+        if not isinstance(events, list):
+            raise GitHubError(f"events API error: {events}")
+        for event in events:
+            if event.get("type") == "PushEvent":
+                name, moment = event["repo"]["name"], _time(event["created_at"])
+                if name not in pushes or moment > pushes[name]:
+                    pushes[name] = moment
+        if not events:
+            break
+    return pushes
 
 
 def summarize(data: dict) -> Stats:

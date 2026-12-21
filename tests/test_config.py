@@ -11,5 +11,6 @@ def test_load_config_reads_profile_toml():
     assert cfg.card_rows[-1] == ("Streak", "{streak} days")
     assert cfg.rows == 6
     assert (cfg.languages, cfg.since_year) == (5, 2013)
+    assert cfg.timezone == "America/Los_Angeles"
     assert cfg.palettes["dark"].accent == "#9bc0ae"
     assert cfg.palettes["light"].phosphor == "#9bc0ae"

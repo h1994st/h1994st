@@ -12,6 +12,7 @@ from profile_gen.github import (
     Streak,
     fetch_calendar,
     fetch_graphql,
+    fetch_pushes,
     language_shares,
     relative_age,
     select_repos,
@@ -22,6 +23,13 @@ from profile_gen.github import (
 DATA = json.loads((Path(__file__).parent / "fixtures" / "graphql.json").read_text())["data"]
 NOW = datetime(2026, 12, 20, 12, tzinfo=UTC)
 EXCLUDE = ("h1994st", "foo", "homebrew-tap", "h1994st.github.io")
+# Pushes by h1994st, from the public events. pushedAt in the fixture is newer for
+# some repositories: other users or bots can move pushedAt.
+PUSHES = {
+    "h1994st/dotptr": datetime(2026, 12, 19, 9, tzinfo=UTC),
+    "h1994st/HTB": datetime(2026, 11, 8, tzinfo=UTC),
+    "h1994st/h1994st.github.io": datetime(2026, 12, 20, 8, tzinfo=UTC),
+}
 
 
 def D(m: int, d: int) -> date:
@@ -29,7 +37,7 @@ def D(m: int, d: int) -> date:
 
 
 def test_select_repos_ranks_by_latest_activity():
-    rows = select_repos(DATA, "h1994st", EXCLUDE, 6)
+    rows = select_repos(DATA, "h1994st", EXCLUDE, 6, PUSHES)
     assert [r.name for r in rows] == [
         "dotptr",
         "rllvm",
@@ -39,16 +47,25 @@ def test_select_repos_ranks_by_latest_activity():
 
 
 def test_select_repos_uses_latest_contribution_not_push():
-    rllvm = next(r for r in select_repos(DATA, "h1994st", EXCLUDE, 6) if r.name == "rllvm")
+    rows = select_repos(DATA, "h1994st", EXCLUDE, 6, PUSHES)
+    rllvm = next(r for r in rows if r.name == "rllvm")
     # pushedAt is 2026-12-10, the pull request contribution is 2026-12-18
     assert rllvm.active == datetime(2026, 12, 18, 8, tzinfo=UTC)
     assert (rllvm.language, rllvm.stars) == ("Rust", 7)
 
 
 def test_select_repos_drops_forks_and_archived():
-    names = [r.name for r in select_repos(DATA, "h1994st", (), 20)]
+    names = [r.name for r in select_repos(DATA, "h1994st", (), 20, PUSHES)]
     assert "old-fork" not in names and "sec_eth_lwip" not in names
     assert "h1994st.github.io" in names
+
+
+def test_select_repos_ignores_push_dates_of_other_users():
+    # dotptr has pushedAt 2026-12-19, but no contribution and no push by h1994st
+    assert "dotptr" not in [r.name for r in select_repos(DATA, "h1994st", EXCLUDE, 6)]
+    older = {"h1994st/dotptr": datetime(2026, 12, 1, tzinfo=UTC)}
+    rows = select_repos(DATA, "h1994st", EXCLUDE, 6, older)
+    assert next(r for r in rows if r.name == "dotptr").active == older["h1994st/dotptr"]
 
 
 def test_select_repos_respects_row_limit():
@@ -114,7 +131,7 @@ def fake_urlopen(payloads):
     calls = []
 
     def urlopen(request, timeout):
-        calls.append(json.loads(request.data))
+        calls.append(json.loads(request.data) if request.data else request.full_url)
         return io.BytesIO(json.dumps(payloads[len(calls) - 1]).encode())
 
     return urlopen, calls
@@ -132,6 +149,37 @@ def test_graphql_missing_data_raises(monkeypatch):
     monkeypatch.setattr(github.urllib.request, "urlopen", urlopen)
     with pytest.raises(GitHubError):
         fetch_graphql("h1994st", "t")
+
+
+def event(kind, repo, when):
+    return {"type": kind, "repo": {"name": repo}, "created_at": when}
+
+
+def test_fetch_pushes_keeps_the_latest_push_of_each_repo(monkeypatch):
+    urlopen, calls = fake_urlopen(
+        [
+            [
+                event("PushEvent", "h1994st/rllvm", "2026-12-18T10:00:00Z"),
+                event("WatchEvent", "other/thing", "2026-12-18T09:00:00Z"),
+                event("PushEvent", "h1994st/rllvm", "2026-12-17T10:00:00Z"),
+                event("PushEvent", "AFLplusplus/Grammar-Mutator", "2026-12-17T08:00:00Z"),
+            ],
+            [],
+        ]
+    )
+    monkeypatch.setattr(github.urllib.request, "urlopen", urlopen)
+    assert fetch_pushes("h1994st", "t") == {
+        "h1994st/rllvm": datetime(2026, 12, 18, 10, tzinfo=UTC),
+        "AFLplusplus/Grammar-Mutator": datetime(2026, 12, 17, 8, tzinfo=UTC),
+    }
+    assert len(calls) == 2
+
+
+def test_fetch_pushes_rejects_a_non_list_response(monkeypatch):
+    urlopen, _ = fake_urlopen([{"message": "Bad credentials"}])
+    monkeypatch.setattr(github.urllib.request, "urlopen", urlopen)
+    with pytest.raises(GitHubError):
+        fetch_pushes("h1994st", "t")
 
 
 def calendar(days):

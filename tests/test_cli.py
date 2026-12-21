@@ -1,5 +1,5 @@
 import json
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -20,6 +20,11 @@ def fetchers(monkeypatch):
     monkeypatch.setattr(cli, "fetch_graphql", lambda login, token: DATA)
     monkeypatch.setattr(
         cli, "fetch_calendar", lambda login, token, since, today: [(date(2026, 12, 20), 1)]
+    )
+    monkeypatch.setattr(
+        cli,
+        "fetch_pushes",
+        lambda login, token: {"h1994st/dotptr": datetime(2026, 12, 19, tzinfo=UTC)},
     )
     return monkeypatch
 
@@ -66,3 +71,24 @@ def test_preview_writes_html(tmp_path, fetchers):
     assert html.index("card-dark.svg") < html.index("now-dark.svg") < html.index("stats-dark.svg")
     assert "snake-dark.svg" in html and "snake-light.svg" not in html
     assert "#0d1117" in html
+
+
+def test_build_uses_the_local_date_for_today(tmp_path, fetchers):
+    # 03:17 UTC on 2026-12-21 is still 2026-12-20 in Pacific time. A UTC "today"
+    # would make the unfinished Pacific day look like a finished one.
+    seen = {}
+
+    def calendar(login, token, since, today):
+        seen["today"] = today
+        return [(date(2026, 12, 20), 1)]
+
+    fetchers.setattr(cli, "fetch_calendar", calendar)
+    fetchers.setattr(cli, "utc_now", lambda: datetime(2026, 12, 21, 3, 17, tzinfo=UTC))
+    assert cli.main(["build", "--out", str(tmp_path)]) == 0
+    assert seen["today"] == date(2026, 12, 20)
+
+
+def test_build_ranks_repositories_with_push_events(tmp_path, fetchers):
+    # dotptr has no contributions in the fixture, only a push by h1994st
+    assert cli.main(["build", "--out", str(tmp_path)]) == 0
+    assert "dotptr" in (tmp_path / "now-dark.svg").read_text()

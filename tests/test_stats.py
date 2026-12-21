@@ -22,7 +22,7 @@ def test_stats_shows_numbers_and_labels():
     ET.fromstring(svg)
     assert ">113<" in svg and ">140<" in svg and "1,234" in svg
     assert "day streak" in svg and "longest streak" in svg
-    assert "contributions this year" in svg
+    assert "contributions in the last year" in svg
 
 
 def test_stats_legend_shows_rounded_percentages():

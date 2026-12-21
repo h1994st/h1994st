@@ -81,7 +81,7 @@ def render_stats(
     streak: Streak, stats: Stats, langs: Sequence[LangShare], palette: Palette, theme: Theme
 ) -> str:
     title = "stats"
-    labels = ("day streak", "longest streak", "contributions this year")
+    labels = ("day streak", "longest streak", "contributions in the last year")
     current, count_css = _count_up(streak.current, COLUMNS[0], palette)
     numbers = [
         current,
