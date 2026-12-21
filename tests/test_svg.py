@@ -1,0 +1,20 @@
+import xml.etree.ElementTree as ET
+
+from profile_gen.svg import embed_font, esc, svg_doc
+
+
+def test_esc_escapes_xml_characters():
+    assert esc("a<b & 'c'") == "a&lt;b &amp; &apos;c&apos;"
+
+
+def test_embed_font_is_a_small_subset():
+    css = embed_font("nu1lptr")
+    assert css.startswith("@font-face")
+    assert "data:font/woff2;base64," in css
+    assert len(css) < 20_000
+
+
+def test_svg_doc_is_valid_xml():
+    root = ET.fromstring(svg_doc(840, 100, "", "<g/>", "t"))
+    assert root.get("viewBox") == "0 0 840 100"
+    assert root.findtext("{http://www.w3.org/2000/svg}title") == "t"
