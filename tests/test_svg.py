@@ -35,3 +35,9 @@ def test_missing_glyphs_lists_characters_without_a_glyph():
 
     assert missing_glyphs("I read LLVM IR so you don't have to.") == set()
     assert missing_glyphs("ship it 🚀 日本") == {"🚀", "日", "本"}
+
+
+def test_svg_doc_fills_the_whole_image_box():
+    # WebKit rounds the height of an SVG image down to a full pixel. With the
+    # default aspect ratio rule, the panel then becomes narrower than the others.
+    assert ' preserveAspectRatio="none"' in svg_doc(840, 194, "", "", "t").split(">", 1)[0]
