@@ -95,3 +95,20 @@ def test_card_streak_of_one_day_is_singular():
 
 def test_card_without_one_liners_is_valid():
     ET.fromstring(render_card(CFG, ART, [], STREAK, PAL, "dark"))
+
+
+def test_card_does_not_animate_inside_clip_paths():
+    # WebKit (Safari and all iOS browsers) ignores CSS animation and transforms
+    # in a clipPath, and then all the one-liners show on top of each other.
+    svg = render_card(CFG, ART, SITE.intro, STREAK, PAL, "dark")
+    ns = "{http://www.w3.org/2000/svg}"
+    clips = list(ET.fromstring(svg).iter(f"{ns}clipPath"))
+    assert clips
+    assert not [el for clip in clips for el in clip.iter() if el.get("class") or el.get("style")]
+
+
+def test_card_hides_one_liners_by_default():
+    svg = render_card(CFG, ART, SITE.intro, STREAK, PAL, "dark")
+    assert ".ty{opacity:0}" in svg
+    assert svg.count('<text class="ty ') == len(SITE.intro)
+    assert ".ty0{opacity:1}" in svg.split("@media (prefers-reduced-motion: reduce){.ty", 1)[1]

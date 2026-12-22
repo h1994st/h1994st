@@ -150,32 +150,32 @@ def _info(cfg: Config, streak: Streak, palette: Palette) -> tuple[str, str]:
 
 
 def _typing(intro: Sequence[str], y: float, palette: Palette) -> tuple[str, str]:
-    """The typing line: one clipped text per one-liner, and one cursor."""
+    """The typing line: stacked one-liners, and a cover that moves with the cursor.
+
+    Only the one-liner of the current slot is visible. The cover has the color of
+    the window and hides the characters to the right of the cursor. Do not animate
+    a clipPath instead: WebKit ignores CSS animation in a clipPath.
+    """
     cw = COL * INFO_SIZE
     x0 = PROMPT_X + 2 * cw
+    area = (MAX_COLS + 1) * cw
     lines = [_cut(line) for line in intro]
     slots, total = typing_schedule(lines)
-    defs, texts, css = [], [], []
+    texts, css = [], [".ty{opacity:0}"]
     cursor_frames = ["0%{transform:translateX(0)}"]
     for i, (line, slot) in enumerate(zip(lines, slots, strict=True)):
         n = max(len(line), 1)
         p0, p1 = _pct(slot.start, total), _pct(slot.typed, total)
         p2, p3 = _pct(slot.held, total), _pct(slot.end, total)
-        defs.append(
-            f'<clipPath id="ty{i}"><rect class="ty-clip ty{i}" x="{x0}" y="{y - 17}" '
-            f'width="{n * cw:.2f}" height="24"/></clipPath>'
-        )
         texts.append(
-            f'<text clip-path="url(#ty{i})" x="{x0}" y="{y}" font-size="{INFO_SIZE}" '
+            f'<text class="ty ty{i}" x="{x0}" y="{y}" font-size="{INFO_SIZE}" '
             f'fill="{palette.fg}" xml:space="preserve">{esc(line)}</text>'
         )
-        step = f"animation-timing-function:steps({n},end)"
         css.append(
-            f"@keyframes ty{i}{{0%,{p0}{{transform:scaleX(0);{step}}}"
-            f"{p1}{{transform:scaleX(1)}}{p2}{{transform:scaleX(1);{step}}}"
-            f"{p3},100%{{transform:scaleX(0)}}}}"
-            f".ty{i}{{animation:ty{i} {total:.2f}s infinite}}"
+            f"@keyframes ty{i}{{0%{{opacity:0}}{p0}{{opacity:1}}{p3},100%{{opacity:0}}}}"
+            f".ty{i}{{animation:ty{i} {total:.2f}s step-end infinite}}"
         )
+        step = f"animation-timing-function:steps({n},end)"
         far = f"translateX({n * cw:.2f}px)"
         cursor_frames += [
             f"{p0}{{transform:translateX(0);{step}}}",
@@ -185,22 +185,24 @@ def _typing(intro: Sequence[str], y: float, palette: Palette) -> tuple[str, str]
         ]
     first = max(len(lines[0]), 1) if lines else 0
     css.append(
-        f".ty-clip{{transform:scaleX(0);transform-origin:{x0}px 0}}"
         f"@keyframes cursor{{{''.join(cursor_frames)}100%{{transform:translateX(0)}}}}"
         f".cursor{{animation:cursor {total:.2f}s infinite}}"
         "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
         ".blink{animation:blink 1.2s infinite}"
         "@media (prefers-reduced-motion: reduce){"
-        ".ty-clip,.cursor,.blink{animation:none}"
-        ".ty0{transform:scaleX(1)}"
+        ".ty,.cursor,.blink{animation:none}"
+        ".ty0{opacity:1}"
         f".cursor{{transform:translateX({first * cw:.2f}px)}}}}"
     )
     svg = (
-        f"<defs>{''.join(defs)}</defs>"
+        f'<clipPath id="ty-area"><rect x="{x0}" y="{y - 17}" width="{area:.2f}" height="24"/>'
+        "</clipPath>"
         f'<text x="{PROMPT_X}" y="{y}" font-size="{INFO_SIZE}" fill="{palette.accent}">$</text>'
-        f"{''.join(texts)}"
-        f'<g class="cursor"><rect class="blink" x="{x0 + 1}" y="{y - 14}" '
-        f'width="{cw - 2:.2f}" height="{CURSOR_H}" fill="{palette.accent}"/></g>'
+        f'<g clip-path="url(#ty-area)">{"".join(texts)}'
+        f'<g class="cursor"><rect x="{x0}" y="{y - 17}" width="{area:.2f}" height="24" '
+        f'fill="{palette.surface}"/>'
+        f'<rect class="blink" x="{x0 + 1}" y="{y - 14}" '
+        f'width="{cw - 2:.2f}" height="{CURSOR_H}" fill="{palette.accent}"/></g></g>'
     )
     return svg, "".join(css)
 
