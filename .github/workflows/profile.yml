@@ -31,7 +31,7 @@ jobs:
   # Never on a pull request: only main publishes.
   publish:
     needs: check
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,8 +40,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - uses: extractions/setup-just@v4
 
-      - name: Build the images
-        run: just build
+      - name: Build the images and update the project links
+        run: just build README.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -53,6 +53,25 @@ jobs:
             out/snake-dark.svg?color_snake=#c4a269&color_dots=#28211c,#3d5a4d,#5a8270,#7ba392,#9bc0ae&color_dot_border=#1e1915
             out/snake-light.svg?color_snake=#765343&color_dots=#e6dcc9,#c9dad1,#9dbcad,#6e9584,#4a6b5c&color_dot_border=#f0e9db
 
+      # Keep the images in the current README until the new README is live.
+      - name: Keep images from the current README
+        shell: bash
+        run: |
+          previous_readme=$(git show HEAD:README.md)
+          assets=$(
+            sed -nE '/<!-- now building:start -->/,/<!-- now building:end -->/s#.*/output/(now/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+-(dark|light)\.svg)".*#\1#p' <<< "$previous_readme"
+          )
+          if [[ -z "$assets" ]]; then
+            exit 0
+          fi
+          git fetch --depth=1 origin output
+          while IFS= read -r asset; do
+            if [[ ! -e "out/$asset" ]] && git cat-file -e "FETCH_HEAD:$asset"; then
+              mkdir -p "$(dirname "out/$asset")"
+              git show "FETCH_HEAD:$asset" > "out/$asset"
+            fi
+          done <<< "$assets"
+
       - name: Publish to the output branch
         uses: crazy-max/ghaction-github-pages@v5
         with:
@@ -63,6 +82,17 @@ jobs:
           commit_message: "chore: refresh profile images"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the project links
+        run: |
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: refresh profile project links"
+          git push origin HEAD:refs/heads/main
 
   # GitHub disables a schedule after 60 days without repository activity.
   # Enabling the workflow again resets that timer without a commit. This job

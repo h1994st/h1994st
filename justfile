@@ -1,6 +1,6 @@
 # Write the SVG images into out/. Uses $GITHUB_TOKEN, or the gh CLI token.
-build:
-    GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token)}" uv run profile-gen build --out out
+build readme="":
+    GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token)}" uv run profile-gen build --out out {{ if readme == "" { "" } else { "--readme " + quote(readme) } }}
 
 # Build, then write out/preview.html with the images in dark and light.
 preview: build
