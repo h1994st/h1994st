@@ -6,38 +6,33 @@
 <!-- prettier-ignore-start -->
 
 <!-- now building:start -->
-<div><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-light.svg" alt="Now building" width="100%" height="44" align="top" />
-</picture></div>
-<div><a href="https://github.com/h1994st/dotptr"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-light.svg" alt="Open h1994st/dotptr" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><a href="https://github.com/h1994st/chromatron-remake"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/chromatron-remake-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/chromatron-remake-light.svg" alt="Open h1994st/chromatron-remake" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><a href="https://github.com/h1994st/rllvm"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/rllvm-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/rllvm-light.svg" alt="Open h1994st/rllvm" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><a href="https://github.com/AFLplusplus/Grammar-Mutator"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-light.svg" alt="Open AFLplusplus/Grammar-Mutator" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><a href="https://github.com/h1994st/facet"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-light.svg" alt="Open h1994st/facet" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><a href="https://github.com/h1994st/pwnable"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-light.svg" alt="Open h1994st/pwnable" width="100%" height="34" align="top" />
-</picture></a></div>
-<div><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-dark.svg" />
-<img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-light.svg" alt="Total repository stars and refresh date" width="100%" height="44" align="top" />
-</picture></div>
+<div>
+<div><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-light.svg"
+alt="Now building" width="100%" align="right" /></picture></div>
+<div><a href="https://github.com/h1994st/dotptr"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-light.svg"
+alt="Open h1994st/dotptr" width="100%" align="right" /></picture></a></div>
+<div><a href="https://github.com/h1994st/chromatron-remake"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/chromatron-remake-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/chromatron-remake-light.svg"
+alt="Open h1994st/chromatron-remake" width="100%" align="right" /></picture></a></div>
+<div><a href="https://github.com/h1994st/rllvm"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/rllvm-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/rllvm-light.svg"
+alt="Open h1994st/rllvm" width="100%" align="right" /></picture></a></div>
+<div><a href="https://github.com/AFLplusplus/Grammar-Mutator"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-light.svg"
+alt="Open AFLplusplus/Grammar-Mutator" width="100%" align="right" /></picture></a></div>
+<div><a href="https://github.com/h1994st/facet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-light.svg"
+alt="Open h1994st/facet" width="100%" align="right" /></picture></a></div>
+<div><a href="https://github.com/h1994st/pwnable"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-light.svg"
+alt="Open h1994st/pwnable" width="100%" align="right" /></picture></a></div>
+<div><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-light.svg"
+alt="Total repository stars and refresh date" width="100%" align="right" /></picture></div>
+<br clear="all" />
+</div>
 <!-- now building:end -->
 
 <!-- prettier-ignore-end -->
