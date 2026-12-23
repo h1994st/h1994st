@@ -58,54 +58,26 @@ def embed_font(text: str) -> str:
 
 def window(width: int, height: int, title: str, palette: Palette) -> str:
     """A terminal window: the frame, a title bar with three dots, and a title."""
-    return window_frame(width, height, palette) + window_title(width, title, palette)
-
-
-def window_frame(width: int, height: int, palette: Palette) -> str:
-    return (
-        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" '
-        f'fill="{palette.surface}" stroke="{palette.line}"/>'
-        f'<line x1="0" y1="32.5" x2="{width}" y2="32.5" stroke="{palette.line}"/>'
-    )
-
-
-def window_title(width: int, title: str, palette: Palette) -> str:
     dots = "".join(
         f'<circle cx="{20 + 16 * i}" cy="16" r="5" fill="{palette.fg3}" opacity="0.5"/>'
         for i in range(3)
     )
     return (
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" '
+        f'fill="{palette.surface}" stroke="{palette.line}"/>'
+        f'<line x1="0" y1="32.5" x2="{width}" y2="32.5" stroke="{palette.line}"/>'
         f"{dots}"
         f'<text x="{width / 2}" y="20" text-anchor="middle" font-size="12" '
         f'fill="{palette.fg3}">{esc(title)}</text>'
     )
 
 
-def svg_doc(
-    width: int,
-    height: int,
-    style: str,
-    body: str,
-    title: str,
-    *,
-    top: int = 0,
-    frame: str | None = None,
-) -> str:
+def svg_doc(width: int, height: int, style: str, body: str, title: str, *, top: int = 0) -> str:
     # WebKit rounds the height of an SVG image down to a full pixel. Without
     # preserveAspectRatio="none", it then also makes the panel narrower.
-    view_box = f'viewBox="0 {top} {width} {height}"'
-    root_view = f' width="{width}" {view_box} preserveAspectRatio="none"'
-    if frame is not None:
-        # Let the browser set the strip width. The frame fills the viewport,
-        # and the content keeps its aspect ratio.
-        viewport = f'width="100%" height="100%" {view_box}'
-        body = (
-            f'<svg {viewport} preserveAspectRatio="none">{frame}</svg><svg {viewport}>{body}</svg>'
-        )
-        root_view = ""
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" height="{height}"{root_view} '
-        'role="img" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 {top} {width} {height}" preserveAspectRatio="none" role="img" '
         f'font-family="{FONT_STACK}">'
         f"<title>{esc(title)}</title><style>{style}</style>{body}</svg>"
     )
