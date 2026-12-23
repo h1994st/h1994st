@@ -22,7 +22,7 @@ from profile_gen.github import (
     streaks,
     summarize,
 )
-from profile_gen.now import ROW_H, TOP, render_now, render_now_parts
+from profile_gen.now import render_now, render_now_parts
 from profile_gen.site import fetch_site
 from profile_gen.stats import render_stats
 from profile_gen.svg import missing_glyphs
@@ -92,7 +92,7 @@ def build(out: Path, config: Path, readme: Path | None = None) -> int:
         if not start or not end:
             print("error: README project markers are missing", file=sys.stderr)
             return 1
-        sections = "\n".join(_now_markup(repos, source, width="100%"))
+        sections = _now_markup(repos, source, width="100%")
         updated_readme = f"{before}{start}\n{sections}\n{end}{after}"
 
     out.mkdir(parents=True, exist_ok=True)
@@ -109,29 +109,33 @@ def build(out: Path, config: Path, readme: Path | None = None) -> int:
 
 def _now_markup(
     repos: Sequence[str], source: str = "", *, width: str = "840", theme: str | None = None
-) -> list[str]:
+) -> str:
     sections = [
-        ("now-header", "Now building", "", TOP),
-        *((f"now/{repo}", f"Open {repo}", f"https://github.com/{repo}", ROW_H) for repo in repos),
-        ("now-footer", "Total repository stars and refresh date", "", TOP),
+        ("now-header", "Now building", ""),
+        *((f"now/{repo}", f"Open {repo}", f"https://github.com/{repo}") for repo in repos),
+        ("now-footer", "Total repository stars and refresh date", ""),
     ]
-    markup = []
-    for name, alt, url, height in sections:
+    markup = ["<div>"]
+    for name, alt, url in sections:
         src = escape(f"{source}{name}")
-        # Top alignment and fixed heights keep the strips together at narrow widths.
+        # Float the strips to remove inline spacing without setting a fixed height.
+        # GitHub puts padding on aligned images. Right alignment puts it on the left,
+        # outside the strip, with the image content still flush with the column.
         image = (
-            f'<img src="{src}-{theme or "light"}.svg" alt="{escape(alt)}" '
-            f'width="{width}" height="{height}" align="top" />'
+            f'<img src="{src}-{theme or "light"}.svg"\nalt="{escape(alt)}" '
+            f'width="{width}" align="right" />'
         )
         if theme is None:
             image = (
-                '<picture>\n<source media="(prefers-color-scheme: dark)" '
-                f'srcset="{src}-dark.svg" />\n{image}\n</picture>'
+                '<picture><source media="(prefers-color-scheme: dark)" '
+                f'srcset="{src}-dark.svg"\n/>{image}</picture>'
             )
         if url:
             image = f'<a href="{escape(url)}">{image}</a>'
         markup.append(f"<div>{image}</div>")
-    return markup
+    # Clear the floats after the last strip so the next panel starts below it.
+    markup.extend(['<br clear="all" />', "</div>"])
+    return "\n".join(markup)
 
 
 def preview(out: Path) -> int:
@@ -142,7 +146,7 @@ def preview(out: Path) -> int:
         images = []
         for name in ("card", "now", "stats", "snake"):
             if name == "now" and repos is not None:
-                images.append("<div>" + "".join(_now_markup(repos, theme=theme)) + "</div>")
+                images.append(_now_markup(repos, theme=theme))
             elif (out / f"{name}-{theme}.svg").exists():
                 images.append(f'<img src="{name}-{theme}.svg" width="840" alt="{name}">')
         columns.append(f'<div class="col" style="background:{background}">{"".join(images)}</div>')

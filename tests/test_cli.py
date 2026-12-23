@@ -50,6 +50,10 @@ def test_build_updates_readme_with_matching_project_links(tmp_path, fetchers):
     assert text.startswith(f"Before\n{cli.NOW_START}\n")
     assert text.endswith(f"{cli.NOW_END}\nAfter\n")
     elements = ET.fromstring(f"<main>{text}</main>")
+    assert elements.find("./div/br[@clear='all']") is not None
+    for image in elements.findall(".//img"):
+        assert image.attrib["align"] == "right"
+        assert "height" not in image.attrib
     links = elements.findall(".//a")
     assert [link.attrib["href"] for link in links] == [
         "https://github.com/h1994st/dotptr",
@@ -63,13 +67,9 @@ def test_build_updates_readme_with_matching_project_links(tmp_path, fetchers):
         for tag, attr, theme in (("source", "srcset", "dark"), ("img", "src", "light")):
             image = picture.find(tag)
             assert image is not None
-            if tag == "img":
-                assert image.attrib["align"] == "top"
             path = f"now/{repo}-{theme}.svg"
             assert image.attrib[attr].endswith(f"/output/{path}")
             root = ET.parse(out / path).getroot()
-            if tag == "img":
-                assert image.attrib["height"] == root.attrib["height"]
             assert repo.rsplit("/", 1)[-1] in "".join(root.itertext())
     assert cli.main(args) == 0
     assert readme.read_text() == text

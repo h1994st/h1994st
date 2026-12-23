@@ -6,7 +6,7 @@ from datetime import datetime
 
 from profile_gen.config import Palette, Theme
 from profile_gen.github import RepoRow, Stats, relative_age
-from profile_gen.svg import embed_font, esc, svg_doc, window, window_frame, window_title
+from profile_gen.svg import embed_font, esc, svg_doc, window
 
 WIDTH = 840
 TOP = 44
@@ -97,10 +97,8 @@ def render_now_parts(
 ) -> tuple[str, list[str], str]:
     """Render the header, each linked row, and the footer as adjacent SVGs."""
     footer_top = TOP + len(rows) * ROW_H
-    frame = window_frame(WIDTH, footer_top + TOP, palette)
-    header = svg_doc(
-        WIDTH, TOP, embed_font(TITLE), window_title(WIDTH, TITLE, palette), TITLE, frame=frame
-    )
+    frame = window(WIDTH, footer_top + TOP, TITLE, palette)
+    header = svg_doc(WIDTH, TOP, embed_font(TITLE), frame, TITLE)
     images = []
     for i, row in enumerate(rows):
         body, chars = _render_row(row, i, now, palette)
@@ -109,15 +107,14 @@ def render_now_parts(
                 WIDTH,
                 ROW_H,
                 embed_font(chars) + ROW_STYLE,
-                body,
+                frame + body,
                 row.name,
                 top=TOP + i * ROW_H,
-                frame=frame,
             )
         )
     footer, chars = _render_footer(stats, now, palette, footer_top)
     return (
         header,
         images,
-        svg_doc(WIDTH, TOP, embed_font(chars), footer, chars, top=footer_top, frame=frame),
+        svg_doc(WIDTH, TOP, embed_font(chars), frame + footer, chars, top=footer_top),
     )
