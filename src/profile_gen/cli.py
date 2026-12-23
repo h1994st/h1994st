@@ -22,7 +22,7 @@ from profile_gen.github import (
     streaks,
     summarize,
 )
-from profile_gen.now import render_now, render_now_parts
+from profile_gen.now import ROW_H, TOP, render_now, render_now_parts
 from profile_gen.site import fetch_site
 from profile_gen.stats import render_stats
 from profile_gen.svg import missing_glyphs
@@ -111,14 +111,18 @@ def _now_markup(
     repos: Sequence[str], source: str = "", *, width: str = "840", theme: str | None = None
 ) -> list[str]:
     sections = [
-        ("now-header", "Now building", ""),
-        *((f"now/{repo}", f"Open {repo}", f"https://github.com/{repo}") for repo in repos),
-        ("now-footer", "Total repository stars and refresh date", ""),
+        ("now-header", "Now building", "", TOP),
+        *((f"now/{repo}", f"Open {repo}", f"https://github.com/{repo}", ROW_H) for repo in repos),
+        ("now-footer", "Total repository stars and refresh date", "", TOP),
     ]
     markup = []
-    for name, alt, url in sections:
+    for name, alt, url, height in sections:
         src = escape(f"{source}{name}")
-        image = f'<img src="{src}-{theme or "light"}.svg" alt="{escape(alt)}" width="{width}" />'
+        # Top alignment and fixed heights keep the strips together at narrow widths.
+        image = (
+            f'<img src="{src}-{theme or "light"}.svg" alt="{escape(alt)}" '
+            f'width="{width}" height="{height}" align="top" />'
+        )
         if theme is None:
             image = (
                 '<picture>\n<source media="(prefers-color-scheme: dark)" '
@@ -145,8 +149,7 @@ def preview(out: Path) -> int:
     html = (
         "<!doctype html><meta charset=utf-8><title>profile preview</title>"
         "<style>body{margin:0;display:flex}"
-        ".col{display:flex;flex-direction:column;gap:16px;padding:24px}"
-        "img{vertical-align:middle}</style>" + "".join(columns)
+        ".col{display:flex;flex-direction:column;gap:16px;padding:24px}</style>" + "".join(columns)
     )
     (out / "preview.html").write_text(html, encoding="utf-8")
     print(f"wrote {out / 'preview.html'}")
