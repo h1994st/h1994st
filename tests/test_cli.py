@@ -50,10 +50,17 @@ def test_build_updates_readme_with_matching_project_links(tmp_path, fetchers):
     assert text.startswith(f"Before\n{cli.NOW_START}\n")
     assert text.endswith(f"{cli.NOW_END}\nAfter\n")
     elements = ET.fromstring(f"<main>{text}</main>")
-    assert elements.find("./div/br[@clear='all']") is not None
-    for image in elements.findall(".//img"):
+    panel = elements.find("./div")
+    assert panel is not None
+    assert panel[-2].tag == "br" and panel[-2].attrib["clear"] == "all"
+    footer = panel[-1].find("./picture/img")
+    assert footer is not None
+    assert footer.attrib["src"].endswith("/output/now-footer-light.svg")
+    assert "align" not in footer.attrib
+    for image in panel.findall(".//img")[:-1]:
         assert image.attrib["align"] == "right"
         assert "height" not in image.attrib
+    assert "height" not in footer.attrib
     links = elements.findall(".//a")
     assert [link.attrib["href"] for link in links] == [
         "https://github.com/h1994st/dotptr",
