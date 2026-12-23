@@ -30,51 +30,91 @@ def _name(name: str) -> str:
     return name if len(name) <= MAX_NAME else name[: MAX_NAME - 1] + "…"
 
 
+ROW_STYLE = (
+    "@keyframes fade{from{opacity:0}to{opacity:1}}"
+    ".row{animation:fade 0.4s ease-out both}"
+    "@media (prefers-reduced-motion: reduce){.row{animation:none}}"
+)
+TITLE = "now building"
+DESCRIPTION = "Repositories I worked on most recently"
+
+
+def _render_row(row: RepoRow, index: int, now: datetime, palette: Palette) -> tuple[str, str]:
+    top = TOP + index * ROW_H
+    base = top + 22
+    name = _name(row.name)
+    language = row.language or "—"
+    age = relative_age(row.active, now)
+    dot = row.color or palette.fg3
+    cells = [
+        f'<text x="{NAME_X}" y="{base}" fill="{palette.accent}" font-weight="600">{esc(name)}</text>',
+        f'<circle cx="{LANG_X + 5}" cy="{base - 5}" r="5" fill="{dot}"/>',
+        f'<text x="{LANG_X + 18}" y="{base}" fill="{palette.fg2}">{esc(language)}</text>',
+        f'<text x="{AGE_X}" y="{base}" fill="{palette.fg3}" text-anchor="end">{age}</text>',
+    ]
+    if row.stars:
+        cells.append(star(STAR_X + 5.5, base - 5, 5.5, palette.fg3))
+        cells.append(f'<text x="{STAR_X + 17}" y="{base}" fill="{palette.fg2}">{row.stars}</text>')
+    if index:
+        cells.insert(
+            0,
+            f'<line x1="16" y1="{top + 0.5}" x2="{WIDTH - 16}" y2="{top + 0.5}" '
+            f'stroke="{palette.line}"/>',
+        )
+    body = (
+        f'<g class="row" font-size="{FONT_SIZE}" style="animation-delay:{0.12 * index:.2f}s">'
+        f"{''.join(cells)}</g>"
+    )
+    return body, name + language + age + str(row.stars)
+
+
+def _render_footer(stats: Stats, now: datetime, palette: Palette, top: int) -> tuple[str, str]:
+    y = top + 26
+    footer = f"{stats.stars} stars on my repos · refreshed {now:%Y-%m-%d}"
+    return (
+        star(30, y - 4, 5, palette.fg3)
+        + f'<text x="40" y="{y}" font-size="12" fill="{palette.fg3}">{esc(footer)}</text>',
+        footer,
+    )
+
+
 def render_now(
     rows: Sequence[RepoRow], stats: Stats, now: datetime, palette: Palette, theme: Theme
 ) -> str:
-    parts, used = [], []
-    for i, row in enumerate(rows):
-        top = TOP + i * ROW_H
-        base = top + 22
-        name = _name(row.name)
-        language = row.language or "—"
-        age = relative_age(row.active, now)
-        dot = row.color or palette.fg3
-        cells = [
-            f'<text x="{NAME_X}" y="{base}" fill="{palette.fg}" font-weight="600">{esc(name)}</text>',
-            f'<circle cx="{LANG_X + 5}" cy="{base - 5}" r="5" fill="{dot}"/>',
-            f'<text x="{LANG_X + 18}" y="{base}" fill="{palette.fg2}">{esc(language)}</text>',
-            f'<text x="{AGE_X}" y="{base}" fill="{palette.fg3}" text-anchor="end">{age}</text>',
-        ]
-        if row.stars:
-            cells.append(star(STAR_X + 5.5, base - 5, 5.5, palette.fg3))
-            cells.append(
-                f'<text x="{STAR_X + 17}" y="{base}" fill="{palette.fg2}">{row.stars}</text>'
-            )
-        if i:
-            cells.insert(
-                0,
-                f'<line x1="16" y1="{top + 0.5}" x2="{WIDTH - 16}" y2="{top + 0.5}" '
-                f'stroke="{palette.line}"/>',
-            )
-        parts.append(f'<g class="row" style="animation-delay:{0.12 * i:.2f}s">{"".join(cells)}</g>')
-        used += [name, language, age, str(row.stars)]
+    rendered = [_render_row(row, i, now, palette) for i, row in enumerate(rows)]
+    footer_top = TOP + len(rows) * ROW_H
+    footer, footer_text = _render_footer(stats, now, palette, footer_top)
+    height = footer_top + TOP
+    frame = window(WIDTH, height, TITLE, palette)
+    style = embed_font("".join(text for _, text in rendered) + footer_text + TITLE) + ROW_STYLE
+    return svg_doc(
+        WIDTH, height, style, frame + "".join(svg for svg, _ in rendered) + footer, DESCRIPTION
+    )
 
-    parts = [f'<g font-size="{FONT_SIZE}">{"".join(parts)}</g>']
-    footer_y = TOP + len(rows) * ROW_H + 26
-    footer = f"{stats.stars} stars on my repos · refreshed {now:%Y-%m-%d}"
-    parts.append(star(30, footer_y - 4, 5, palette.fg3))
-    parts.append(
-        f'<text x="40" y="{footer_y}" font-size="12" fill="{palette.fg3}">{esc(footer)}</text>'
+
+def render_now_parts(
+    rows: Sequence[RepoRow], stats: Stats, now: datetime, palette: Palette
+) -> tuple[str, list[str], str]:
+    """Render the header, each linked row, and the footer as adjacent SVGs."""
+    footer_top = TOP + len(rows) * ROW_H
+    frame = window(WIDTH, footer_top + TOP, TITLE, palette)
+    header = svg_doc(WIDTH, TOP, embed_font(TITLE), frame, TITLE)
+    images = []
+    for i, row in enumerate(rows):
+        body, chars = _render_row(row, i, now, palette)
+        images.append(
+            svg_doc(
+                WIDTH,
+                ROW_H,
+                embed_font(chars) + ROW_STYLE,
+                frame + body,
+                row.name,
+                top=TOP + i * ROW_H,
+            )
+        )
+    footer, chars = _render_footer(stats, now, palette, footer_top)
+    return (
+        header,
+        images,
+        svg_doc(WIDTH, TOP, embed_font(chars), frame + footer, chars, top=footer_top),
     )
-    height = footer_y + 18
-    title = "now building"
-    style = (
-        embed_font("".join(used) + footer + title)
-        + "@keyframes fade{from{opacity:0}to{opacity:1}}"
-        + ".row{animation:fade 0.4s ease-out both}"
-        + "@media (prefers-reduced-motion: reduce){.row{animation:none}}"
-    )
-    body = window(WIDTH, height, title, palette) + "".join(parts)
-    return svg_doc(WIDTH, height, style, body, "Repositories I worked on most recently")

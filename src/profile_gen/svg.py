@@ -72,12 +72,12 @@ def window(width: int, height: int, title: str, palette: Palette) -> str:
     )
 
 
-def svg_doc(width: int, height: int, style: str, body: str, title: str) -> str:
+def svg_doc(width: int, height: int, style: str, body: str, title: str, *, top: int = 0) -> str:
     # WebKit rounds the height of an SVG image down to a full pixel. Without
     # preserveAspectRatio="none", it then also makes the panel narrower.
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" preserveAspectRatio="none" role="img" '
+        f'viewBox="0 {top} {width} {height}" preserveAspectRatio="none" role="img" '
         f'font-family="{FONT_STACK}">'
         f"<title>{esc(title)}</title><style>{style}</style>{body}</svg>"
     )

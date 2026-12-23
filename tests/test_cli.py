@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -29,16 +30,45 @@ def fetchers(monkeypatch):
     return monkeypatch
 
 
-def test_build_writes_six_svgs(tmp_path, fetchers):
+def test_build_writes_profile_images(tmp_path, fetchers):
     assert cli.main(["build", "--out", str(tmp_path)]) == 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == [
-        "card-dark.svg",
-        "card-light.svg",
-        "now-dark.svg",
-        "now-light.svg",
-        "stats-dark.svg",
-        "stats-light.svg",
+    repos = ["h1994st/dotptr", "h1994st/rllvm", "AFLplusplus/Grammar-Mutator"]
+    assert json.loads((tmp_path / "now.json").read_text()) == repos
+    for theme in ("dark", "light"):
+        assert {str(p.relative_to(tmp_path)) for p in tmp_path.rglob(f"*-{theme}.svg")} == {
+            f"{name}-{theme}.svg" for name in ("card", "now", "now-header", "now-footer", "stats")
+        } | {f"now/{repo}-{theme}.svg" for repo in repos}
+
+
+def test_build_updates_readme_with_matching_project_links(tmp_path, fetchers):
+    readme = tmp_path / "README.md"
+    readme.write_text(f"Before\n{cli.NOW_START}\nold\n{cli.NOW_END}\nAfter\n")
+    out = tmp_path / "out"
+    args = ["build", "--out", str(out), "--readme", str(readme)]
+    assert cli.main(args) == 0
+    text = readme.read_text()
+    assert text.startswith(f"Before\n{cli.NOW_START}\n")
+    assert text.endswith(f"{cli.NOW_END}\nAfter\n")
+    elements = ET.fromstring(f"<main>{text}</main>")
+    links = elements.findall(".//a")
+    assert [link.attrib["href"] for link in links] == [
+        "https://github.com/h1994st/dotptr",
+        "https://github.com/h1994st/rllvm",
+        "https://github.com/AFLplusplus/Grammar-Mutator",
     ]
+    for link in links:
+        repo = link.attrib["href"].removeprefix("https://github.com/")
+        picture = link.find("picture")
+        assert picture is not None
+        for tag, attr, theme in (("source", "srcset", "dark"), ("img", "src", "light")):
+            image = picture.find(tag)
+            assert image is not None
+            path = f"now/{repo}-{theme}.svg"
+            assert image.attrib[attr].endswith(f"/output/{path}")
+            root = ET.parse(out / path).getroot()
+            assert repo.rsplit("/", 1)[-1] in "".join(root.itertext())
+    assert cli.main(args) == 0
+    assert readme.read_text() == text
 
 
 def test_build_exits_nonzero_on_fetch_error(tmp_path, fetchers):
@@ -68,7 +98,12 @@ def test_preview_writes_html(tmp_path, fetchers):
     (tmp_path / "snake-dark.svg").write_text("<svg/>")
     assert cli.main(["preview", "--out", str(tmp_path)]) == 0
     html = (tmp_path / "preview.html").read_text()
-    assert html.index("card-dark.svg") < html.index("now-dark.svg") < html.index("stats-dark.svg")
+    assert (
+        html.index("card-dark.svg")
+        < html.index("now/h1994st/dotptr-dark.svg")
+        < html.index("stats-dark.svg")
+    )
+    assert 'href="https://github.com/h1994st/dotptr"' in html
     assert "snake-dark.svg" in html and "snake-light.svg" not in html
     assert "#0d1117" in html
 
