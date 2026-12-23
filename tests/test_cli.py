@@ -63,9 +63,13 @@ def test_build_updates_readme_with_matching_project_links(tmp_path, fetchers):
         for tag, attr, theme in (("source", "srcset", "dark"), ("img", "src", "light")):
             image = picture.find(tag)
             assert image is not None
+            if tag == "img":
+                assert image.attrib["align"] == "top"
             path = f"now/{repo}-{theme}.svg"
             assert image.attrib[attr].endswith(f"/output/{path}")
             root = ET.parse(out / path).getroot()
+            if tag == "img":
+                assert image.attrib["height"] == root.attrib["height"]
             assert repo.rsplit("/", 1)[-1] in "".join(root.itertext())
     assert cli.main(args) == 0
     assert readme.read_text() == text
