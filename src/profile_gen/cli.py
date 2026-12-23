@@ -118,12 +118,17 @@ def _now_markup(
     markup = ["<div>"]
     for name, alt, url in sections:
         src = escape(f"{source}{name}")
-        # Float the strips to remove inline spacing without setting a fixed height.
-        # GitHub puts padding on aligned images. Right alignment puts it on the left,
-        # outside the strip, with the image content still flush with the column.
+        if name == "now-footer":
+            # Give the footer the same baseline spacing as the other panels.
+            markup.append('<br clear="all" />')
+            alignment = ""
+        else:
+            # Float the strips to remove inline spacing. Right alignment moves
+            # GitHub's image padding outside the visible strip.
+            alignment = ' align="right"'
         image = (
             f'<img src="{src}-{theme or "light"}.svg"\nalt="{escape(alt)}" '
-            f'width="{width}" align="right" />'
+            f'width="{width}"{alignment} />'
         )
         if theme is None:
             image = (
@@ -133,8 +138,7 @@ def _now_markup(
         if url:
             image = f'<a href="{escape(url)}">{image}</a>'
         markup.append(f"<div>{image}</div>")
-    # Clear the floats after the last strip so the next panel starts below it.
-    markup.extend(['<br clear="all" />', "</div>"])
+    markup.append("</div>")
     return "\n".join(markup)
 
 
