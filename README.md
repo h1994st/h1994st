@@ -28,10 +28,10 @@ alt="Open h1994st/facet" width="100%" align="right" /></picture></a></div>
 <div><a href="https://github.com/h1994st/pwnable"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-light.svg"
 alt="Open h1994st/pwnable" width="100%" align="right" /></picture></a></div>
+<br clear="all" />
 <div><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-footer-light.svg"
-alt="Total repository stars and refresh date" width="100%" align="right" /></picture></div>
-<br clear="all" />
+alt="Total repository stars and refresh date" width="100%" /></picture></div>
 </div>
 <!-- now building:end -->
 
