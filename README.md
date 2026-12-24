@@ -10,6 +10,9 @@
 <div><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now-header-light.svg"
 alt="Now building" width="100%" align="right" /></picture></div>
+<div><a href="https://github.com/h1994st/facet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-dark.svg"
+/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-light.svg"
+alt="Open h1994st/facet" width="100%" align="right" /></picture></a></div>
 <div><a href="https://github.com/h1994st/dotptr"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/dotptr-light.svg"
 alt="Open h1994st/dotptr" width="100%" align="right" /></picture></a></div>
@@ -22,9 +25,6 @@ alt="Open h1994st/rllvm" width="100%" align="right" /></picture></a></div>
 <div><a href="https://github.com/AFLplusplus/Grammar-Mutator"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/AFLplusplus/Grammar-Mutator-light.svg"
 alt="Open AFLplusplus/Grammar-Mutator" width="100%" align="right" /></picture></a></div>
-<div><a href="https://github.com/h1994st/facet"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-dark.svg"
-/><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/facet-light.svg"
-alt="Open h1994st/facet" width="100%" align="right" /></picture></a></div>
 <div><a href="https://github.com/h1994st/pwnable"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-dark.svg"
 /><img src="https://raw.githubusercontent.com/h1994st/h1994st/output/now/h1994st/pwnable-light.svg"
 alt="Open h1994st/pwnable" width="100%" align="right" /></picture></a></div>
